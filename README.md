@@ -2,35 +2,48 @@
 
 ## 1. Project Overview
 
-The Predictive Maintenance System aims to analyze industrial machine operating parameters and identify patterns associated with machine failures.
+The Predictive Maintenance System aims to analyse industrial machine operating conditions and identify patterns associated with machine failures.
 
-The project uses data science techniques to explore machine performance, understand failure patterns, and identify important operating parameters that may help anticipate machine failures.
+The project uses the **AI4I 2020 Predictive Maintenance Dataset** to perform data ingestion, preprocessing, exploratory data analysis (EDA), feature analysis and automated data pipeline execution.
 
-The objective is to develop a cloud-based data science application with an automated data pipeline, monitoring capabilities, and API access.
+The pipeline is orchestrated using Prefect and deployed to Prefect Cloud for remote execution, monitoring and scheduling.
 
-## 2. Business Problem
+## 2. Business Understanding
 
-Unexpected industrial machine failures can result in production downtime, increased maintenance costs, and reduced operational efficiency.
+### Business Problem
 
-Traditional maintenance approaches, such as reactive and fixed-schedule maintenance, may not always identify potential failures at the right time.
+Unexpected machine failures can lead to production downtime, increased maintenance costs and reduced operational efficiency.
 
-This project explores machine operating data to identify patterns associated with machine failures and support predictive maintenance activities.
+The objective of this project is to analyse machine operating parameters and identify relationships between these parameters and machine failures.
+
+### Project Objectives
+
+- Understand machine operating conditions and failure patterns.
+- Perform data cleaning and preprocessing.
+- Explore relationships between operating parameters and machine failures.
+- Identify important features associated with machine failures.
+- Automate preprocessing and EDA activities using a DataOps pipeline.
+- Monitor pipeline execution through Prefect Cloud.
 
 ## 3. Dataset Information
 
-- **Dataset Name:** AI4I 2020 Predictive Maintenance Dataset
-- **Source:** UCI Machine Learning Repository
-- **Number of Records:** 10,000
-- **Number of Columns:** 14
-- **Data Type:** Synthetic industrial machine operating data
+**Dataset:** AI4I 2020 Predictive Maintenance Dataset
 
-### Dataset Source
+**Source:** UCI Machine Learning Repository
 
-https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
+**Dataset URL:** https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
 
-### Key Features
+### Dataset Details
 
-The dataset contains the following machine operating parameters:
+| Attribute | Description |
+|---|---|
+| Total records | 10,000 |
+| Total columns | 14 |
+| Target variable | Machine failure |
+| Dataset type | Synthetic predictive maintenance dataset |
+| Missing values | 0 |
+
+The dataset contains machine operating parameters such as:
 
 - Air temperature
 - Process temperature
@@ -38,23 +51,41 @@ The dataset contains the following machine operating parameters:
 - Torque
 - Tool wear
 - Machine type
-- Machine failure indicators
 
-The dataset also contains identifiers and failure-type indicators.
+The target variable `Machine failure` indicates whether a machine failure occurred.
+
+The dataset also contains failure-mode indicators such as TWF, HDF, PWF, OSF and RNF. These are not used as predictors when analysing machine failure to avoid target leakage.
 
 ## 4. Technology Stack
 
-| Technology | Purpose |
-|---|---|
-| Python 3.12 | Primary programming language |
-| Pandas | Data manipulation and analysis |
-| NumPy | Numerical operations |
-| Matplotlib | Data visualization |
-| Seaborn | Statistical visualization |
-| Scikit-learn | Data preprocessing and machine learning |
-| SciPy | Statistical analysis |
-| VS Code | Development environment |
-| Git and GitHub | Version control and collaboration |
+### Programming Language
+- Python 3.12.10
+
+### Data Processing and Analysis
+- Pandas
+- NumPy
+- SciPy
+
+### Machine Learning
+- Scikit-learn
+- Random Forest Classifier
+- Permutation Feature Importance
+
+### Data Visualization
+- Matplotlib
+- Seaborn
+
+### DataOps and Workflow Orchestration
+- Prefect 3.9.6
+- Prefect Cloud
+- Prefect Managed Work Pool
+
+### Version Control
+- Git
+- GitHub
+
+### Development Environment
+- Visual Studio Code
 
 ## 5. Project Structure
 
@@ -86,9 +117,9 @@ Predictive_Maintenance_System/
 │   │   ├── feature_analysis.py
 │   │   └── visualizations.py
 │   │
-│   ├── dataops/
-│   │
-│   └── api/
+│   └── dataops/
+│       ├── __init__.py
+│       └── pipeline.py
 │
 ├── tests/
 │   ├── test_statistics.py
@@ -100,6 +131,7 @@ Predictive_Maintenance_System/
 │   ├── figures/
 │   └── reports/
 │
+├── deploy.py
 ├── requirements.txt
 ├── README.md
 └── .gitignore
@@ -107,163 +139,283 @@ Predictive_Maintenance_System/
 
 ## 6. Implementation Details
 
-### 6.1 Business Understanding
+### 6.1 Data Ingestion
 
-Identified the business problem of industrial machine failures and the need to analyze operating parameters to support predictive maintenance.
+The AI4I 2020 dataset is loaded from the raw data directory.
 
-### 6.2 Data Ingestion
+The ingestion module:
+- Reads the CSV dataset using Pandas.
+- Loads the dataset into a DataFrame.
+- Displays dataset dimensions and initial records.
+- Makes the dataset available for subsequent processing and analysis.
 
-- Identified the AI4I 2020 Predictive Maintenance Dataset.
-- Downloaded the dataset from the UCI Machine Learning Repository.
-- Implemented a reusable data-loading function.
-- Loaded 10,000 records containing 14 columns.
+### 6.2 Data Preprocessing
 
-**Implementation:** `src/ingestion/load_data.py`
+The preprocessing module performs the following activities:
 
-### 6.3 Data Pre-processing
+1. Checks for missing values.
+2. Identifies numerical and categorical columns.
+3. Implements median imputation for numerical columns.
+4. Displays the data types of the columns.
+5. Applies Min-Max normalization to continuous operating parameters.
+6. Saves the processed dataset in the processed data directory.
 
-Implemented the following preprocessing activities:
+**Missing Value Observation:**
 
-- Checked missing values across dataset columns.
-- Implemented median imputation for numerical features.
-- Displayed data types.
-- Applied Min-Max normalization to five continuous numerical operating parameters.
-- Saved the processed dataset separately.
+The original dataset contains zero missing values. Median imputation logic is implemented as part of the preprocessing workflow, although no actual missing values required imputation in this dataset.
 
-**Implementation:** `src/preprocessing/preprocess.py`
+### 6.3 Exploratory Data Analysis (EDA)
 
-**Output:** `data/processed/ai4i2020_processed.csv`
+The EDA module performs statistical analysis, correlation analysis, feature analysis and visualization.
 
-Note: The original dataset contains no missing values. Therefore, the imputation logic was implemented, but no actual imputation was required for this dataset.
+#### A. Statistical Analysis
 
-### 6.4 Exploratory Data Analysis (EDA)
-
-The following EDA activities have been implemented:
-
-**Statistical Analysis**
 - Dataset dimensions and data types.
-- Summary statistics.
+- Descriptive statistics.
 - Machine type distribution.
 - Machine failure distribution.
-- Comparison of operating parameters by machine failure status.
+- Comparison of operating parameter averages based on failure status.
 
-**Correlation Analysis**
-- Pearson correlation coefficients.
-- Correlation analysis between numerical features.
-- Chi-square test for categorical association.
+#### B. Correlation Analysis
+
+- Pearson correlation coefficients for numerical variables.
+- Chi-square test for categorical relationships.
 - Cramér's V for measuring categorical association.
 
-**Binning**
-- Categorized tool wear into Low, Medium and High groups using quantile-based binning.
-- Analyzed machine failure distribution across the tool wear categories.
+#### C. Feature Analysis
 
-**Categorical Encoding**
-- Applied One-Hot Encoding to the machine Type feature.
-- Generated separate binary columns for machine types H, L and M.
+- Quantile-based binning of tool wear into Low, Medium and High categories.
+- One-hot encoding of machine type.
+- Random Forest-based feature analysis.
+- Permutation feature importance.
 
-**Feature Importance**
-- Used a Random Forest Classifier.
-- Applied stratified train-test splitting.
-- Used class weighting to account for imbalanced failure classes.
-- Applied permutation importance to identify influential features.
+Failure-mode indicator columns are excluded from the predictor variables to prevent target leakage.
 
-**Data Visualization**
+#### D. Data Visualization
 
-Generated univariate and bivariate visualizations, including:
+Univariate and bivariate visualizations are generated to understand the distribution and relationships of machine operating parameters.
 
-- Numerical feature distribution histograms.
-- Machine failure distribution.
-- Numerical feature box plots.
-- Correlation heatmap.
-- Torque vs rotational speed scatter plot.
-- Operating parameter comparisons by machine failure status.
-- Machine failure rate by machine type.
+The project generates 19 visualizations:
 
-**Implementations:**
-- `src/eda/statistics.py`
-- `src/eda/correlation.py`
-- `src/eda/feature_analysis.py`
-- `src/eda/visualizations.py`
+- 11 univariate charts.
+- 8 bivariate charts.
 
-**Visualization Output:** `outputs/figures/`
+All generated figures are saved in `outputs/figures/`.
 
-## 7. Local Setup Instructions
+## 7. DataOps Pipeline Automation
+
+The data preprocessing and EDA activities are automated using Prefect.
+
+The workflow is implemented in:
+
+`src/dataops/pipeline.py`
+
+### Pipeline Tasks
+
+The Prefect flow consists of six sequential tasks:
+
+| Task | Description |
+|---|---|
+| Load Dataset | Loads the AI4I dataset |
+| Preprocess Dataset | Performs preprocessing and saves processed data |
+| Generate Statistics | Generates descriptive statistical summaries |
+| Correlation Analysis | Performs numerical and categorical correlation analysis |
+| Feature Analysis | Performs binning, encoding and feature importance analysis |
+| Generate Visualizations | Generates and saves EDA charts |
+
+### Pipeline Execution Flow
+
+```text
+              Start
+                |
+                v
+          Load Dataset
+                |
+                v
+       Preprocess Dataset
+                |
+                v
+       Generate Statistics
+                |
+                v
+       Correlation Analysis
+                |
+                v
+         Feature Analysis
+                |
+                v
+      Generate Visualizations
+                |
+                v
+               End
+```
+
+### Prefect Cloud Configuration
+
+| Configuration | Value |
+|---|---|
+| Orchestration tool | Prefect 3.9.6 |
+| Cloud platform | Prefect Cloud |
+| Work pool type | Prefect Managed |
+| Work pool name | predictive-maintenance-pool |
+| Deployment name | predictive-maintenance-deployment |
+| Source repository | GitHub |
+| Execution schedule | Every 2 minutes |
+
+### Deployment and Execution
+
+The deployment configuration is maintained in `deploy.py`.
+
+To register or update the deployment:
+
+```bash
+python deploy.py
+```
+
+To manually trigger a deployment run:
+
+```bash
+prefect deployment run "Predictive Maintenance DataOps Pipeline/predictive-maintenance-deployment"
+```
+
+### Automated Scheduling
+
+The deployment is configured with an interval schedule of 120 seconds.
+
+The schedule was verified through Prefect Cloud, where automatically triggered runs appeared approximately two minutes apart.
+
+### Monitoring and Logging
+
+Prefect Cloud provides:
+
+- Flow execution status.
+- Individual task execution status.
+- Execution duration.
+- Task-level logs.
+- Flow-level logs.
+- Deployment and work pool information.
+
+The remote pipeline execution was successfully tested, with all six tasks completing successfully.
+
+## 8. Installation and Setup
 
 ### Prerequisites
 
-- Python 3.12
+- Python 3.12.10
 - Git
 - Visual Studio Code
 
 ### Step 1: Clone the Repository
 
 ```bash
-git clone <GITHUB_REPOSITORY_URL>
+git clone https://github.com/srinivas79y/Predictive_Maintenance_System.git
+```
+
+### Step 2: Navigate to the Project Directory
+
+```bash
 cd Predictive_Maintenance_System
 ```
 
-### Step 2: Create a Virtual Environment
+### Step 3: Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-### Step 3: Activate the Virtual Environment
+### Step 4: Activate the Virtual Environment
 
-For Windows PowerShell:
+Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-### Step 4: Install Dependencies
+### Step 5: Install Dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### Step 5: Execute the Project
+## 9. Running the Project
 
-Run the relevant test scripts from the project root to verify individual modules.
-
-For example:
+### Run the Data Pipeline Locally
 
 ```bash
-python tests/test_statistics.py
+python -m src.dataops.pipeline
 ```
 
-The test scripts can be used to verify the statistical analysis, correlation analysis, feature analysis and visualizations.
+### Run the Deployment Script
 
-## 8. Current Development Status
+```bash
+python deploy.py
+```
+
+### Trigger a Remote Deployment Run
+
+```bash
+prefect deployment run "Predictive Maintenance DataOps Pipeline/predictive-maintenance-deployment"
+```
+
+Prefect Cloud authentication and workspace configuration are required for remote deployment operations.
+
+## 10. Key Implementation Observations
+
+- The dataset contains 10,000 records and 14 columns.
+- The original dataset has no missing values.
+- Tool wear was divided into three quantile-based categories for analysis.
+- The high tool-wear category showed a higher observed machine failure rate than the low and medium categories.
+- Machine type showed a statistically significant but very small association with machine failure.
+- Rotational speed and torque showed relatively high permutation feature importance in the Random Forest analysis.
+- The DataOps pipeline successfully executed remotely through Prefect Cloud.
+- All six pipeline tasks completed successfully during the remote execution test.
+- Automatic execution at two-minute intervals was verified.
+
+Feature importance results indicate model-specific predictive relevance and should not be interpreted as causal relationships.
+
+## 11. Current Project Status
 
 | Assignment Section | Description | Status |
 |---|---|---|
 | 1.1 | Business Understanding | Completed |
 | 1.2 | Data Ingestion | Completed |
-| 1.3 | Data Pre-processing | Completed |
+| 1.3 | Data Preprocessing | Completed |
 | 1.4 | Exploratory Data Analysis | Completed |
-| 1.5 | DataOps Automation | Pending |
-| 3.1 | Retrieve Application Details through APIs | Pending |
-| 3.2 | Display Application Details | Pending |
-| 3.3 | API Testing and Documentation | Pending |
+| 1.5 | DataOps Pipeline Automation | Completed |
+| 2 | API Access | Pending |
 
-## 9. Future Development
+**Sub-objective 1 – Data Pipeline: Implementation and testing completed.**
 
-The remaining development activities include:
+**Sub-objective 2 – API Access: To be implemented.**
 
-- Automating preprocessing and EDA activities using a DataOps pipeline.
-- Scheduling pipeline execution at two-minute intervals.
-- Implementing execution logging and monitoring.
-- Displaying pipeline activity on a cloud dashboard.
-- Integrating built-in APIs to retrieve application and deployment details.
-- Testing API endpoints and documenting request and response details.
+## 12. Dataset Attribution
 
-## 10. Dataset Attribution
+The project uses the AI4I 2020 Predictive Maintenance Dataset provided by the UCI Machine Learning Repository.
 
-AI4I 2020 Predictive Maintenance Dataset, UCI Machine Learning Repository.
-
-Original dataset source:
+Dataset reference:
 
 https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
 
-Refer to the original dataset page for licensing and attribution requirements.
+The dataset is synthetic and was designed to reflect predictive maintenance scenarios in industrial environments.
+
+## 13. Repository
+
+GitHub Repository:
+
+https://github.com/srinivas79y/Predictive_Maintenance_System
+
+## 14. Prefect Cloud Links
+
+| Resource | Link |
+|---|---|
+| Prefect Cloud Workspace | https://app.prefect.cloud/account/2c48cfd8-66c9-40cb-943d-bc72a475d2d0/workspace/4810a81a-977f-46d0-9404-a077a2c61f46 |
+| Prefect Cloud | https://app.prefect.cloud/ |
+| Official Prefect Documentation | https://docs.prefect.io/ |
+
+**Workspace:** predictive-maintenance/default
+
+**Deployment:** predictive-maintenance-deployment
+
+**Work Pool:** predictive-maintenance-pool
+
+*Note: Access to the Prefect Cloud workspace requires appropriate account permissions and authentication.*
