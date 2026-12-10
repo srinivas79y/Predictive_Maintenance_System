@@ -386,7 +386,7 @@ Feature importance results indicate model-specific predictive relevance and shou
 
 **Sub-objective 1 – Data Pipeline: Implementation and testing completed.**
 
-**Sub-objective 2 – API Access: To be implemented.**
+**Sub-objective 2 – API Access: Implemented and tested in `api_demo.py`. The deployment, flow, and flow-run GET requests returned HTTP 200 OK. The script checks for unsuccessful responses and displays the returned metadata.**
 
 ## 12. Dataset Attribution
 
