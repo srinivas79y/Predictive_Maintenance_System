@@ -10,17 +10,17 @@ headers = {"Authorization": f"Bearer {api.key.get_secret_value()}"}
 requests = [
     (
         "Deployment",
-        "deployments/ae0c5f08-8d7b-42da-8e0c-b6ee7c7e4ff5",
+        "deployments/fd2d4480-0c64-4050-8988-fa33928604c1",
         ["name", "id", "flow_id", "work_pool_name", "work_queue_name"],
     ),
     (
         "Flow",
-        "flows/48cc3407-8dd2-4b61-a206-478fd810877b",
+        "flows/252a2b94-b978-4032-9a0c-3a0f59ea9886",
         ["id", "name"],
     ),
     (
         "Flow run",
-        "flow_runs/06b1577d-978f-78c7-8000-54b040bdd3da",
+        "flow_runs/06b11548-a8ef-7e03-8000-238b9fea7c03",
         ["name", "state_type", "start_time", "end_time", "deployment_id"],
     ),
 ]
